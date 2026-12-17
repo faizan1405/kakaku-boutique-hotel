@@ -15,9 +15,13 @@ import {
   Send,
 } from 'lucide-react';
 import { ScrollScene3D } from './components/ScrollScene3D';
-import { Navbar } from './components/Navbar';
+import { Navbar, PageId } from './components/Navbar';
 import { WhatsAppButton } from './components/WhatsAppButton';
 import { RazorpayModal } from './components/RazorpayModal';
+import { AboutPage } from './pages/AboutPage';
+import { RoomsPage } from './pages/RoomsPage';
+import { GalleryPage } from './pages/GalleryPage';
+import { ContactPage } from './pages/ContactPage';
 import { HOTEL_INFO, ROOMS, GALLERY_ITEMS, Room } from './data/hotelData';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -25,7 +29,13 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollProgress = useRef(0);
+  const [activePage, setActivePage] = useState<PageId>('home');
   const [bookingOpen, setBookingOpen] = useState(false);
+
+  const navigateTo = (page: PageId) => {
+    setActivePage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
   const [enquirySubmitted, setEnquirySubmitted] = useState(false);
   const [enquiryData, setEnquiryData] = useState({
@@ -83,10 +93,17 @@ export function App() {
       {/* 3D Scroll-Driven Architectural Gallery */}
       <ScrollScene3D scrollProgress={scrollProgress} />
 
-      <Navbar onBookClick={() => openBooking()} />
+      <Navbar activePage={activePage} onNavigate={navigateTo} onBookClick={() => openBooking()} />
       <WhatsAppButton />
 
       <main className="relative z-10">
+        {activePage === 'about' && <AboutPage onBookClick={() => openBooking()} />}
+        {activePage === 'rooms' && <RoomsPage onBookRoom={(r) => openBooking(r)} />}
+        {activePage === 'gallery' && <GalleryPage />}
+        {activePage === 'contact' && <ContactPage />}
+
+        {activePage === 'home' && (
+          <>
         {/* HERO SECTION */}
         <section
           id="home"
@@ -382,6 +399,8 @@ export function App() {
             </div>
           </div>
         </section>
+          </>
+        )}
       </main>
 
       <footer className="relative z-10 border-t border-[#1C1917]/10 bg-[#FAF7F2]/90 backdrop-blur-sm py-8 px-5 sm:px-8 text-center text-xs text-[#6B6560]">

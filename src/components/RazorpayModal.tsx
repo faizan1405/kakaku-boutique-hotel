@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X, ShieldCheck, Calendar, Users, CreditCard } from 'lucide-react';
 import { HOTEL_INFO, Room, ROOMS } from '../data/hotelData';
 
@@ -16,6 +16,12 @@ declare global {
 
 export function RazorpayModal({ isOpen, initialRoom, onClose }: RazorpayModalProps) {
   const [selectedRoomId, setSelectedRoomId] = useState(initialRoom?.id || ROOMS[0].id);
+
+  useEffect(() => {
+    if (initialRoom?.id) {
+      setSelectedRoomId(initialRoom.id);
+    }
+  }, [initialRoom]);
   const [nights, setNights] = useState(1);
   const [guestName, setGuestName] = useState('');
   const [guestPhone, setGuestPhone] = useState('');
