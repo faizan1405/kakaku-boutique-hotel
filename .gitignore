@@ -5,3 +5,5 @@ assets-raw/
 .env.local
 *.zip
 .vercel/
+
+.vercel

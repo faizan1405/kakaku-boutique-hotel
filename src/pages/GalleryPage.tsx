@@ -1,64 +1,94 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
-import { GALLERY_ITEMS } from '../data/hotelData';
+import { X, Film, Image as ImageIcon } from 'lucide-react';
+import { ALL_GALLERY_MEDIA } from '../data/galleryMedia';
 
-const CATEGORIES = ['All', 'Rooms', 'Lounge', 'Reception', 'Dining', 'Details'];
+const FILTERS = ['All', 'Photos', 'Videos'] as const;
 
 export function GalleryPage() {
-  const [filter, setFilter] = useState('All');
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const [lightbox, setLightbox] = useState<string | null>(null);
 
-  const items =
-    filter === 'All' ? GALLERY_ITEMS : GALLERY_ITEMS.filter((i) => i.category === filter);
+  const items = ALL_GALLERY_MEDIA.filter((item) => {
+    if (filter === 'Photos') return item.type === 'image';
+    if (filter === 'Videos') return item.type === 'video';
+    return true;
+  });
+
+  const photoCount = ALL_GALLERY_MEDIA.filter((i) => i.type === 'image').length;
+  const videoCount = ALL_GALLERY_MEDIA.filter((i) => i.type === 'video').length;
 
   return (
     <div className="pt-32 pb-24 px-5 sm:px-8 max-w-7xl mx-auto">
       <div className="bg-[#FAF7F2]/88 backdrop-blur-md rounded-3xl p-8 sm:p-14 border border-[#1C1917]/10">
         <span className="text-xs uppercase tracking-[0.28em] text-[#9E7647] font-semibold">
-          Visual Tour
+          Complete Visual Tour
         </span>
         <h1 className="font-serif text-4xl sm:text-6xl font-semibold text-[#1C1917] mt-2">
-          Inside Kakaku
+          Inside Kakaku ({ALL_GALLERY_MEDIA.length} Moments)
         </h1>
+        <p className="mt-3 text-sm sm:text-base text-[#6B6560]">
+          Explore all {photoCount} photographs and {videoCount} video walkthroughs from Kakaku
+          Boutique Hotel.
+        </p>
 
-        <div className="flex flex-wrap gap-2 mt-7">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setFilter(cat)}
-              className={`px-4 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                filter === cat
-                  ? 'bg-[#1C1917] text-[#FAF7F2]'
-                  : 'bg-[#F0EAE1] text-[#1C1917] hover:bg-[#C69C6D]/30'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-2.5 mt-7">
+          {FILTERS.map((f) => {
+            const count =
+              f === 'All'
+                ? ALL_GALLERY_MEDIA.length
+                : f === 'Photos'
+                  ? photoCount
+                  : videoCount;
+            return (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`px-4 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  filter === f
+                    ? 'bg-[#1C1917] text-[#FAF7F2]'
+                    : 'bg-[#F0EAE1] text-[#1C1917] hover:bg-[#C69C6D]/30'
+                }`}
+              >
+                {f === 'Photos' && <ImageIcon size={13} />}
+                {f === 'Videos' && <Film size={13} />}
+                <span>
+                  {f} ({count})
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
-          {items.map((item) => (
-            <button
-              key={item.title}
-              onClick={() => setLightbox(item.src)}
-              className="group relative h-72 rounded-2xl overflow-hidden text-left cursor-pointer"
-            >
-              <img
-                src={item.src}
-                alt={item.title}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1C1917]/75 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 text-[#FAF7F2]">
-                <span className="text-[10px] uppercase tracking-widest text-[#C69C6D]">
-                  {item.category}
-                </span>
-                <p className="font-serif text-xl font-medium">{item.title}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-10">
+          {items.map((item) =>
+            item.type === 'video' ? (
+              <div
+                key={item.src}
+                className="relative h-72 rounded-2xl overflow-hidden bg-[#1C1917] border border-[#C69C6D]/30 flex flex-col"
+              >
+                <video
+                  src={item.src}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="w-full h-full object-cover"
+                />
               </div>
-            </button>
-          ))}
+            ) : (
+              <button
+                key={item.src}
+                onClick={() => setLightbox(item.src)}
+                className="group relative h-72 rounded-2xl overflow-hidden text-left cursor-pointer bg-[#F0EAE1]"
+              >
+                <img
+                  src={item.src}
+                  alt={item.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                />
+              </button>
+            )
+          )}
         </div>
       </div>
 

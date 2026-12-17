@@ -258,12 +258,22 @@ export function App() {
         {/* GALLERY SECTION */}
         <section id="gallery" className="py-24 px-5 sm:px-8 max-w-7xl mx-auto reveal-section">
           <div className="bg-[#FAF7F2]/88 backdrop-blur-md rounded-3xl p-7 sm:p-12 border border-[#1C1917]/10">
-            <span className="text-xs uppercase tracking-[0.25em] text-[#9E7647] font-semibold">
-              Visual Tour
-            </span>
-            <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-[#1C1917] mt-1 mb-10">
-              Inside Kakaku
-            </h2>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div>
+                <span className="text-xs uppercase tracking-[0.25em] text-[#9E7647] font-semibold">
+                  Visual Tour
+                </span>
+                <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-[#1C1917] mt-1">
+                  Inside Kakaku
+                </h2>
+              </div>
+              <button
+                onClick={() => navigateTo('gallery')}
+                className="px-6 py-3 rounded-full bg-[#1C1917] text-[#FAF7F2] text-sm font-medium hover:bg-[#9E7647] transition-colors cursor-pointer self-start sm:self-auto"
+              >
+                View All 79 Photos & Videos
+              </button>
+            </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {GALLERY_ITEMS.map((item, idx) => (
                 <div
