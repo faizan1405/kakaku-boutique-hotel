@@ -22,7 +22,9 @@ import { AboutPage } from './pages/AboutPage';
 import { RoomsPage } from './pages/RoomsPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { ContactPage } from './pages/ContactPage';
+import { AdminPanel } from './pages/AdminPanel';
 import { HOTEL_INFO, ROOMS, GALLERY_ITEMS, Room } from './data/hotelData';
+import { hotelStore } from './data/hotelStore';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -30,6 +32,7 @@ export function App() {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollProgress = useRef(0);
   const [activePage, setActivePage] = useState<PageId>('home');
+  const [isAdmin, setIsAdmin] = useState(() => window.location.hash === '#admin');
   const [bookingOpen, setBookingOpen] = useState(false);
 
   const navigateTo = (page: PageId) => {
@@ -81,12 +84,35 @@ export function App() {
 
   const handleEnquirySubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    hotelStore.addEnquiry(enquiryData);
     setEnquirySubmitted(true);
     const text = encodeURIComponent(
       `New Enquiry from Website:\nName: ${enquiryData.name}\nPhone: ${enquiryData.phone}\nCheck-in: ${enquiryData.checkIn}\nGuests: ${enquiryData.guests}\nNotes: ${enquiryData.notes}`
     );
     window.open(`https://wa.me/${HOTEL_INFO.whatsappNumber}?text=${text}`, '_blank');
   };
+
+  if (isAdmin) {
+    return (
+      <AdminPanel
+        onExit={() => {
+          window.location.hash = '';
+          setIsAdmin(false);
+        }}
+      />
+    );
+  }
+
+  if (isAdmin) {
+    return (
+      <AdminPanel
+        onExit={() => {
+          window.location.hash = '';
+          setIsAdmin(false);
+        }}
+      />
+    );
+  }
 
   return (
     <div ref={containerRef} className="relative min-h-screen overflow-x-hidden">
@@ -413,10 +439,19 @@ export function App() {
         )}
       </main>
 
-      <footer className="relative z-10 border-t border-[#1C1917]/10 bg-[#FAF7F2]/90 backdrop-blur-sm py-8 px-5 sm:px-8 text-center text-xs text-[#6B6560]">
+      <footer className="relative z-10 border-t border-[#1C1917]/10 bg-[#FAF7F2]/90 backdrop-blur-sm py-8 px-5 sm:px-8 text-center text-xs text-[#6B6560] flex flex-col sm:flex-row items-center justify-center gap-3">
         <p>
           © {new Date().getFullYear()} {HOTEL_INFO.name} · NTR Square, Adilabad, Telangana.
         </p>
+        <button
+          onClick={() => {
+            window.location.hash = '#admin';
+            setIsAdmin(true);
+          }}
+          className="text-[#9E7647] hover:underline cursor-pointer"
+        >
+          Admin Portal
+        </button>
       </footer>
 
       <RazorpayModal

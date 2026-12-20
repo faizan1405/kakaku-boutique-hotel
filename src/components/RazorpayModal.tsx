@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, ShieldCheck, Calendar, Users, CreditCard } from 'lucide-react';
 import { HOTEL_INFO, Room, ROOMS } from '../data/hotelData';
+import { hotelStore } from '../data/hotelStore';
 
 interface RazorpayModalProps {
   isOpen: boolean;
@@ -54,6 +55,18 @@ export function RazorpayModal({ isOpen, initialRoom, onClose }: RazorpayModalPro
         },
         theme: { color: '#C69C6D' },
         handler: (response: { razorpay_payment_id: string }) => {
+          hotelStore.addBooking({
+            guestName,
+            guestPhone,
+            guestEmail,
+            roomId: room.id,
+            roomName: room.name,
+            checkIn,
+            nights,
+            amount: totalAmount,
+            paymentId: response.razorpay_payment_id,
+            status: 'Confirmed',
+          });
           setStatusMsg(`Booking confirmed! Payment ID: ${response.razorpay_payment_id}`);
         },
       };
@@ -61,8 +74,20 @@ export function RazorpayModal({ isOpen, initialRoom, onClose }: RazorpayModalPro
       rzp.open();
     } else {
       // Demo / Test mode fallback when placeholder key is active
+      hotelStore.addBooking({
+        guestName: guestName || 'Guest',
+        guestPhone: guestPhone || '+91 00000 00000',
+        guestEmail: guestEmail || 'guest@example.com',
+        roomId: room.id,
+        roomName: room.name,
+        checkIn: checkIn || new Date().toISOString().slice(0, 10),
+        nights,
+        amount: totalAmount,
+        paymentId: `demo_${Date.now().toString().slice(-6)}`,
+        status: 'Pending',
+      });
       setStatusMsg(
-        `Demo Mode: ₹${totalAmount.toLocaleString('en-IN')} Razorpay checkout ready for ${room.name}. Add your live VITE_RAZORPAY_KEY_ID in .env to accept live payments.`
+        `Demo Mode: ₹${totalAmount.toLocaleString('en-IN')} booking recorded in Admin Panel for ${room.name}. Add your live VITE_RAZORPAY_KEY_ID in .env to accept live payments.`
       );
     }
   };
