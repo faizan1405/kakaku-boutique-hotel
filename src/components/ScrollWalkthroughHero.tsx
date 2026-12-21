@@ -211,6 +211,14 @@ export function ScrollWalkthroughHero() {
   const loadPct = Math.min(100, Math.round((loadedCount / TOTAL_FRAMES) * 100));
   const isReady = loadedCount > 12;
 
+  const scrollToChapter = (idx: number) => {
+    if (!containerRef.current) return;
+    const top = containerRef.current.offsetTop;
+    const scrollable = containerRef.current.offsetHeight - window.innerHeight;
+    const targetY = top + (idx / CHAPTERS.length) * scrollable + 20;
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  };
+
   return (
     <section
       id="top"
@@ -232,9 +240,10 @@ export function ScrollWalkthroughHero() {
           aria-label="Kakaku Boutique Hotel architectural walkthrough"
         />
 
-        {/* Multi-layered Cinematic Vignette & Warm Editorial Scrim */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#12100E]/60 via-[#12100E]/15 to-[#12100E]/75" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(18,16,14,0.55)_100%)]" />
+        {/* Multi-layered Cinematic Vignette, Warm Ambient Glow & Film Grain */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#12100E]/65 via-[#12100E]/15 to-[#12100E]/80" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(18,16,14,0.6)_100%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(229,201,168,0.12)_0%,transparent_65%)]" />
 
         {/* Luxury Preloader */}
         {!isReady && (
@@ -263,25 +272,32 @@ export function ScrollWalkthroughHero() {
           <span className="hidden sm:inline">EST. 2024 · CURATED ARCHITECTURAL STAY</span>
         </div>
 
-        {/* Right-Side Editorial Chapter Rail (Desktop) */}
-        <div className="pointer-events-none absolute right-8 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-end gap-3.5 md:flex">
+        {/* Right-Side Interactive Chapter Rail (Desktop) */}
+        <div className="absolute right-6 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-end gap-3 rounded-2xl border border-[#FAF7F2]/10 bg-[#12100E]/35 px-3.5 py-4 backdrop-blur-md md:flex">
           {CHAPTERS.map((c, idx) => {
             const active = idx === activeChapter;
             return (
-              <div key={c.number} className="flex items-center gap-2.5">
+              <button
+                key={c.number}
+                type="button"
+                onClick={() => scrollToChapter(idx)}
+                className="group flex items-center gap-2.5 text-right focus:outline-none"
+              >
                 <span
                   className={`text-[10px] uppercase tracking-[0.25em] transition-all duration-500 ${
-                    active ? 'text-[#E5C9A8] opacity-100' : 'text-[#FAF7F2]/40 opacity-60'
+                    active
+                      ? 'text-[#E5C9A8] opacity-100'
+                      : 'text-[#FAF7F2]/45 opacity-70 group-hover:text-[#FAF7F2]/85'
                   }`}
                 >
                   {c.shortName}
                 </span>
                 <span
                   className={`h-[1px] transition-all duration-500 ${
-                    active ? 'w-7 bg-[#E5C9A8]' : 'w-3 bg-[#FAF7F2]/30'
+                    active ? 'w-7 bg-[#E5C9A8]' : 'w-3 bg-[#FAF7F2]/30 group-hover:w-5'
                   }`}
                 />
-              </div>
+              </button>
             );
           })}
         </div>
