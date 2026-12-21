@@ -14,7 +14,7 @@ import {
   CheckCircle2,
   Send,
 } from 'lucide-react';
-import { ScrollScene3D } from './components/ScrollScene3D';
+import { ScrollWalkthroughHero } from './components/ScrollWalkthroughHero';
 import { Navbar, PageId } from './components/Navbar';
 import { WhatsAppButton } from './components/WhatsAppButton';
 import { RazorpayModal } from './components/RazorpayModal';
@@ -115,10 +115,7 @@ export function App() {
   }
 
   return (
-    <div ref={containerRef} className="relative min-h-screen overflow-x-hidden">
-      {/* 3D Scroll-Driven Architectural Gallery */}
-      <ScrollScene3D scrollProgress={scrollProgress} />
-
+    <div ref={containerRef} className="relative min-h-screen overflow-x-clip">
       <Navbar activePage={activePage} onNavigate={navigateTo} onBookClick={() => openBooking()} />
       <WhatsAppButton />
 
@@ -130,6 +127,9 @@ export function App() {
 
         {activePage === 'home' && (
           <>
+        {/* SCROLL-BASED HOTEL WALKTHROUGH HERO */}
+        <ScrollWalkthroughHero />
+
         {/* HERO SECTION */}
         <section
           id="home"
