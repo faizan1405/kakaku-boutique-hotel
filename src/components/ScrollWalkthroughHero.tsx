@@ -67,6 +67,8 @@ function getFramePath(index: number): string {
 export function ScrollWalkthroughHero() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const chapterTextRef = useRef<HTMLDivElement>(null);
+  const topProgressRef = useRef<HTMLDivElement>(null);
   const imagesRef = useRef<HTMLImageElement[]>([]);
   const currentFrameRef = useRef(0);
   const [activeChapter, setActiveChapter] = useState(0);
@@ -157,6 +159,12 @@ export function ScrollWalkthroughHero() {
           scrub: 0.85,
           onUpdate: (self) => {
             const p = self.progress;
+            if (topProgressRef.current) {
+              topProgressRef.current.style.transform = `scaleX(${p})`;
+            }
+            if (canvasRef.current) {
+              canvasRef.current.style.transform = `scale(${1.01 + p * 0.05})`;
+            }
             const chapterIdx = Math.min(
               CHAPTERS.length - 1,
               Math.floor(p * CHAPTERS.length)
@@ -176,6 +184,27 @@ export function ScrollWalkthroughHero() {
     { scope: containerRef }
   );
 
+  // Staggered GSAP reveal animation on every chapter change
+  useGSAP(
+    () => {
+      if (!chapterTextRef.current) return;
+      const items = chapterTextRef.current.querySelectorAll('.chapter-reveal-item');
+      gsap.fromTo(
+        items,
+        { y: 22, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.75,
+          stagger: 0.08,
+          ease: 'power3.out',
+          overwrite: 'auto',
+        }
+      );
+    },
+    { dependencies: [activeChapter], scope: chapterTextRef }
+  );
+
   const chapter = CHAPTERS[activeChapter];
   const loadPct = Math.min(100, Math.round((loadedCount / TOTAL_FRAMES) * 100));
   const isReady = loadedCount > 12;
@@ -187,6 +216,13 @@ export function ScrollWalkthroughHero() {
       className="relative h-[5200px] w-full bg-[#12100E]"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">
+        {/* Top-Edge Walkthrough Progress Hairline */}
+        <div
+          ref={topProgressRef}
+          className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[2px] origin-left bg-gradient-to-r from-[#C69C6D] via-[#E5C9A8] to-[#FAF7F2]"
+          style={{ transform: 'scaleX(0)' }}
+        />
+
         {/* Scrubbed WebP Frame Canvas */}
         <canvas
           ref={canvasRef}
@@ -249,24 +285,24 @@ export function ScrollWalkthroughHero() {
         </div>
 
         {/* Centered Luxury Chapter Typography */}
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center">
-          <div className="mb-4 inline-flex items-center gap-3 rounded-full border border-[#E5C9A8]/30 bg-[#12100E]/40 px-4 py-1.5 backdrop-blur-md">
+        <div
+          ref={chapterTextRef}
+          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center"
+        >
+          <div className="chapter-reveal-item mb-4 inline-flex items-center gap-3 rounded-full border border-[#E5C9A8]/30 bg-[#12100E]/40 px-4 py-1.5 backdrop-blur-md">
             <span className="text-[10px] uppercase tracking-[0.32em] text-[#E5C9A8]">
               {chapter.label}
             </span>
           </div>
 
-          <h1
-            key={chapter.number}
-            className="max-w-4xl font-['Cormorant_Garamond',serif] text-5xl font-normal tracking-tight text-[#FAF7F2] sm:text-6xl md:text-7xl lg:text-8xl leading-[1.02] drop-shadow-md transition-all duration-700"
-          >
+          <h1 className="chapter-reveal-item max-w-4xl font-['Cormorant_Garamond',serif] text-5xl font-normal tracking-tight text-[#FAF7F2] sm:text-6xl md:text-7xl lg:text-8xl leading-[1.02] drop-shadow-md">
             {chapter.title}{' '}
             <span className="italic font-light text-[#E5C9A8]">{chapter.accent}</span>
           </h1>
 
-          <div className="my-5 h-[1px] w-14 bg-[#E5C9A8]/55" />
+          <div className="chapter-reveal-item my-5 h-[1px] w-14 bg-[#E5C9A8]/55" />
 
-          <p className="max-w-lg text-sm font-light tracking-wide text-[#FAF7F2]/85 sm:text-base">
+          <p className="chapter-reveal-item max-w-lg text-sm font-light tracking-wide text-[#FAF7F2]/85 sm:text-base">
             {chapter.subtitle}
           </p>
         </div>
