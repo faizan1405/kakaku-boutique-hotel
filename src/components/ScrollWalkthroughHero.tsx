@@ -9,40 +9,52 @@ const TOTAL_FRAMES = 305;
 
 interface Chapter {
   number: string;
+  shortName: string;
   label: string;
   title: string;
+  accent: string;
   subtitle: string;
 }
 
 const CHAPTERS: Chapter[] = [
   {
     number: '01',
+    shortName: 'Entrance',
     label: 'CHAPTER 01 — THE ENTRANCE',
-    title: 'Step Inside Quiet Luxury',
-    subtitle: 'A sculpted walnut threshold opens into Kakaku Boutique.',
+    title: 'Step Inside',
+    accent: 'Quiet Luxury',
+    subtitle: 'A sculpted walnut & brass threshold opens into Kakaku Boutique.',
   },
   {
     number: '02',
+    shortName: 'Reception',
     label: 'CHAPTER 02 — THE RECEPTION',
-    title: 'Warm Travertine & Welcome',
+    title: 'Warm Travertine',
+    accent: '& Welcome',
     subtitle: 'Bespoke hospitality crafted around calm, unhurried arrival.',
   },
   {
     number: '03',
+    shortName: 'Kitchen',
     label: 'CHAPTER 03 — THE ARTISAN KITCHEN',
-    title: 'Gourmet Kitchen & Espresso Bar',
+    title: 'Gourmet Kitchen',
+    accent: '& Espresso Bar',
     subtitle: 'Hand-crafted marble island, warm pendant glow, and curated flavors.',
   },
   {
     number: '04',
+    shortName: 'Suite',
     label: 'CHAPTER 04 — THE SUITE',
-    title: 'Rest in Pure Serenity',
+    title: 'Rest in Pure',
+    accent: 'Serenity',
     subtitle: 'Hand-woven linens, warm brass accents, and tailored comfort.',
   },
   {
     number: '05',
+    shortName: 'Balcony',
     label: 'CHAPTER 05 — THE BALCONY',
-    title: 'Open Horizons at Golden Hour',
+    title: 'Open Horizons',
+    accent: 'at Golden Hour',
     subtitle: 'Floor-to-ceiling glass framing lush views and tranquil waters.',
   },
 ];
@@ -165,52 +177,96 @@ export function ScrollWalkthroughHero() {
   );
 
   const chapter = CHAPTERS[activeChapter];
-  const isReady = loadedCount > 10;
+  const loadPct = Math.min(100, Math.round((loadedCount / TOTAL_FRAMES) * 100));
+  const isReady = loadedCount > 12;
 
   return (
     <section
       id="top"
       ref={containerRef}
-      className="relative h-[5200px] w-full bg-[#141210]"
+      className="relative h-[5200px] w-full bg-[#12100E]"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">
         {/* Scrubbed WebP Frame Canvas */}
         <canvas
           ref={canvasRef}
-          className="h-full w-full block"
+          className="h-full w-full block scale-[1.01]"
           aria-label="Kakaku Boutique Hotel architectural walkthrough"
         />
 
-        {/* Editorial Gradient Scrim */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-black/20 to-black/60" />
+        {/* Multi-layered Cinematic Vignette & Warm Editorial Scrim */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#12100E]/60 via-[#12100E]/15 to-[#12100E]/75" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(18,16,14,0.55)_100%)]" />
 
-        {/* Subtle Loading Pill */}
+        {/* Luxury Preloader */}
         {!isReady && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#141210]/80 backdrop-blur-sm transition-opacity">
-            <div className="text-xs uppercase tracking-[0.3em] text-[#FAF7F2]/80">
-              Preparing Walkthrough…
+          <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#12100E]/90 backdrop-blur-md transition-opacity duration-500">
+            <span className="font-['Cormorant_Garamond',serif] text-2xl italic tracking-wide text-[#E5C9A8]">
+              Kakaku Boutique
+            </span>
+            <div className="mt-4 h-[1px] w-44 overflow-hidden bg-[#FAF7F2]/15">
+              <div
+                className="h-full bg-[#E5C9A8] transition-all duration-300"
+                style={{ width: `${loadPct}%` }}
+              />
             </div>
+            <span className="mt-2.5 text-[10px] uppercase tracking-[0.35em] text-[#FAF7F2]/60">
+              Preparing Tour · {loadPct}%
+            </span>
           </div>
         )}
 
-        {/* Top Corner Metadata */}
-        <div className="pointer-events-none absolute inset-x-0 top-20 z-10 flex items-center justify-between px-6 md:px-12 text-[11px] uppercase tracking-[0.26em] text-[#FAF7F2]/75">
-          <span>KAKAKU BOUTIQUE — ADILABAD</span>
-          <span className="hidden sm:inline">CURATED ARCHITECTURAL STAY</span>
+        {/* Top Corner Architectural Metadata */}
+        <div className="pointer-events-none absolute inset-x-0 top-20 z-10 flex items-center justify-between px-6 md:px-12 text-[10px] uppercase tracking-[0.3em] text-[#FAF7F2]/70">
+          <span className="flex items-center gap-2.5">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E5C9A8]" />
+            KAKAKU BOUTIQUE — ADILABAD
+          </span>
+          <span className="hidden sm:inline">EST. 2024 · CURATED ARCHITECTURAL STAY</span>
         </div>
 
-        {/* Centered Chapter Typography */}
+        {/* Right-Side Editorial Chapter Rail (Desktop) */}
+        <div className="pointer-events-none absolute right-8 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-end gap-3.5 md:flex">
+          {CHAPTERS.map((c, idx) => {
+            const active = idx === activeChapter;
+            return (
+              <div key={c.number} className="flex items-center gap-2.5">
+                <span
+                  className={`text-[10px] uppercase tracking-[0.25em] transition-all duration-500 ${
+                    active ? 'text-[#E5C9A8] opacity-100' : 'text-[#FAF7F2]/40 opacity-60'
+                  }`}
+                >
+                  {c.shortName}
+                </span>
+                <span
+                  className={`h-[1px] transition-all duration-500 ${
+                    active ? 'w-7 bg-[#E5C9A8]' : 'w-3 bg-[#FAF7F2]/30'
+                  }`}
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Centered Luxury Chapter Typography */}
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center">
-          <p className="mb-4 text-[11px] uppercase tracking-[0.32em] text-[#E5C9A8] transition-all duration-500">
-            {chapter.label}
-          </p>
+          <div className="mb-4 inline-flex items-center gap-3 rounded-full border border-[#E5C9A8]/30 bg-[#12100E]/40 px-4 py-1.5 backdrop-blur-md">
+            <span className="text-[10px] uppercase tracking-[0.32em] text-[#E5C9A8]">
+              {chapter.label}
+            </span>
+          </div>
+
           <h1
             key={chapter.number}
-            className="max-w-3xl font-['Cormorant_Garamond',serif] text-4xl font-normal tracking-tight text-[#FAF7F2] sm:text-6xl md:text-7xl leading-[1.05] drop-shadow-sm"
+            className="max-w-4xl font-['Cormorant_Garamond',serif] text-5xl font-normal tracking-tight text-[#FAF7F2] sm:text-6xl md:text-7xl lg:text-8xl leading-[1.02] drop-shadow-md transition-all duration-700"
           >
-            {chapter.title}
+            {chapter.title}{' '}
+            <span className="italic font-light text-[#E5C9A8]">{chapter.accent}</span>
           </h1>
-          <p className="mt-4 max-w-xl text-sm font-light text-[#FAF7F2]/85 sm:text-base">
+
+          <div className="my-5 h-[1px] w-14 bg-[#E5C9A8]/55" />
+
+          <p className="max-w-lg text-sm font-light tracking-wide text-[#FAF7F2]/85 sm:text-base">
             {chapter.subtitle}
           </p>
         </div>
@@ -219,17 +275,17 @@ export function ScrollWalkthroughHero() {
         <div className="pointer-events-none absolute inset-x-0 bottom-8 z-10 flex items-end justify-between px-6 md:px-12">
           {/* 01 / 05 + 5-segment progress bar */}
           <div className="flex flex-col gap-2.5">
-            <div className="font-['Cormorant_Garamond',serif] text-lg tracking-widest text-[#FAF7F2]">
+            <div className="font-['Cormorant_Garamond',serif] text-xl tracking-widest text-[#FAF7F2]">
               {chapter.number}{' '}
-              <span className="text-[#FAF7F2]/45">/ 05</span>
+              <span className="text-sm text-[#FAF7F2]/45">/ 05</span>
             </div>
             <div className="flex items-center gap-1.5">
               {CHAPTERS.map((c, idx) => (
                 <span
                   key={c.number}
-                  className={`h-[2px] transition-all duration-300 ${
+                  className={`h-[2px] rounded-full transition-all duration-500 ${
                     idx <= activeChapter
-                      ? 'w-7 bg-[#E5C9A8]'
+                      ? 'w-8 bg-[#E5C9A8]'
                       : 'w-4 bg-[#FAF7F2]/25'
                   }`}
                 />
@@ -238,9 +294,9 @@ export function ScrollWalkthroughHero() {
           </div>
 
           {/* Scroll Prompt */}
-          <div className="flex items-center gap-3 pr-36 sm:pr-44 text-[11px] uppercase tracking-[0.28em] text-[#FAF7F2]/75">
+          <div className="flex items-center gap-3 pr-36 sm:pr-44 text-[10px] uppercase tracking-[0.32em] text-[#FAF7F2]/75">
             <span>Scroll to Enter</span>
-            <span className="inline-block h-6 w-[1px] bg-[#FAF7F2]/45 animate-pulse" />
+            <span className="inline-block h-7 w-[1px] bg-gradient-to-b from-[#E5C9A8] to-transparent animate-pulse" />
           </div>
         </div>
       </div>
