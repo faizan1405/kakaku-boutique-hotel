@@ -185,25 +185,27 @@ export function ScrollWalkthroughHero() {
   );
 
   // Staggered GSAP reveal animation on every chapter change
-  useGSAP(
-    () => {
-      if (!chapterTextRef.current) return;
-      const items = chapterTextRef.current.querySelectorAll('.chapter-reveal-item');
+  useEffect(() => {
+    if (!chapterTextRef.current) return;
+    const ctx = gsap.context(() => {
+      const items = chapterTextRef.current?.querySelectorAll('.chapter-reveal-item');
+      if (!items || items.length === 0) return;
       gsap.fromTo(
         items,
-        { y: 22, opacity: 0 },
+        { y: 38, opacity: 0, scale: 0.97 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.75,
-          stagger: 0.08,
+          scale: 1,
+          duration: 0.85,
+          stagger: 0.1,
           ease: 'power3.out',
           overwrite: 'auto',
         }
       );
-    },
-    { dependencies: [activeChapter], scope: chapterTextRef }
-  );
+    }, chapterTextRef);
+    return () => ctx.revert();
+  }, [activeChapter]);
 
   const chapter = CHAPTERS[activeChapter];
   const loadPct = Math.min(100, Math.round((loadedCount / TOTAL_FRAMES) * 100));
